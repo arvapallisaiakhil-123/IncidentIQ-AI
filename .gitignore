@@ -1,0 +1,29 @@
+# Python & Virtual Environments
+.venv/
+hindsight_venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node & Frontend Build
+node_modules/
+frontend/dist/
+
+# Databases & Backups
+*.db
+*.sqlite
+*.sqlite3
+backups/
+.pg0/
+.hindsight/
+
+# Environment & Secrets
+.env
+*.env.local
+.incidentiq.pids.json
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

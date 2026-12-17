@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  html.dark {
+    --bg-primary: #101010;
+    --bg-secondary: #171717;
+    --bg-elevated: #202020;
+    --bg-card: rgba(32, 32, 32, 0.85);
+    --text-primary: #F5F1E7;
+    --text-secondary: #C6BFA8;
+    --text-muted: #8E8774;
+    --accent-gold: #D9BC83;
+    --accent-gold-soft: #EBD9B4;
+    --accent-bronze: #927344;
+    --border-subtle: rgba(217, 188, 131, 0.16);
+    --border-strong: rgba(217, 188, 131, 0.35);
+    --shadow-gold: 0 0 32px rgba(217, 188, 131, 0.12);
+    --status-critical: #E5484D;
+    --status-warning: #F5A524;
+    --status-success: #30A46C;
+  }
+
+  html.light {
+    --bg-primary: #F5F1E7;
+    --bg-secondary: #EDE6D6;
+    --bg-elevated: #FFFFFF;
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --text-primary: #101010;
+    --text-secondary: #3A352C;
+    --text-muted: #6E6656;
+    --accent-gold: #927344;
+    --accent-gold-soft: #D9BC83;
+    --accent-bronze: #6E542E;
+    --border-subtle: rgba(146, 115, 68, 0.2);
+    --border-strong: rgba(146, 115, 68, 0.45);
+    --shadow-gold: 0 8px 30px rgba(146, 115, 68, 0.1);
+    --status-critical: #C62828;
+    --status-warning: #C77700;
+    --status-success: #1E7E4E;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+.champagne-gradient-text {
+  background: linear-gradient(135deg, #EBD9B4 0%, #D9BC83 50%, #927344 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-glow {
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-gold);
+}
+
+.gold-border-glow:hover {
+  border-color: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
