@@ -55,3 +55,25 @@ def test_invalid_inputs_rejected():
 
         bad_sim = c.post("/api/simulation/trigger", json={"scenario_index": 999})
         assert bad_sim.status_code == 400
+
+
+def test_production_auth_middleware(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("PRODUCTION_API_TOKEN", "test-prod-token")
+    with TestClient(app) as c:
+        # Unauthenticated mutating request is rejected
+        unauth = c.post("/api/simulation/trigger", json={"scenario_index": 0})
+        assert unauth.status_code == 401
+
+        # Authenticated mutating request succeeds
+        auth = c.post(
+            "/api/simulation/trigger",
+            json={"scenario_index": 0},
+            headers={"Authorization": "Bearer test-prod-token"},
+        )
+        assert auth.status_code == 200
+        inc_id = auth.json()["id"]
+        c.post(
+            f"/api/incidents/{inc_id}/archive",
+            headers={"Authorization": "Bearer test-prod-token"},
+        )

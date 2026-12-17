@@ -1,8 +1,12 @@
+import os
+import time
+from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 _BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(_BACKEND_DIR / ".env")
@@ -46,6 +50,40 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+_RATE_BUCKETS: dict[str, list[float]] = defaultdict(list)
+
+
+@app.middleware("http")
+async def production_security_middleware(request: Request, call_next):
+    # 1. Production Bearer token check on mutating API routes when configured
+    prod_token = os.getenv("PRODUCTION_API_TOKEN", "").strip()
+    if (
+        os.getenv("APP_ENV", "development").lower() == "production"
+        and prod_token
+        and request.url.path.startswith("/api/")
+        and request.method in ("POST", "PATCH", "DELETE")
+    ):
+        auth = request.headers.get("Authorization", "")
+        if auth != f"Bearer {prod_token}":
+            return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+
+    # 2. Sliding-window rate limit on expensive AI/memory endpoints
+    if request.method == "POST" and request.url.path in (
+        "/api/investigations/start",
+        "/api/memory/reflect",
+        "/api/simulation/ab-compare",
+    ):
+        limit = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
+        client_ip = request.client.host if request.client else "unknown"
+        now = time.time()
+        bucket = [t for t in _RATE_BUCKETS[client_ip] if now - t < 60.0]
+        if len(bucket) >= limit:
+            return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"})
+        bucket.append(now)
+        _RATE_BUCKETS[client_ip] = bucket
+
+    return await call_next(request)
 
 app.include_router(health_router)
 app.include_router(incidents_router)
