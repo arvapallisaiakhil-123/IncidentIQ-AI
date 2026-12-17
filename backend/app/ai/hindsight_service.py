@@ -24,8 +24,9 @@ class HindsightMemoryManager:
 
     async def check_health(self) -> dict[str, Any]:
         try:
+            headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
             async with httpx.AsyncClient(timeout=3.0) as client:
-                r = await client.get(f"{self.base_url}/health")
+                r = await client.get(f"{self.base_url}/health", headers=headers)
                 r.raise_for_status()
                 return {"connected": True, "url": self.base_url, "bank_id": self.bank_id, "detail": r.json()}
         except Exception as exc:
@@ -47,7 +48,7 @@ class HindsightMemoryManager:
             f"Lessons Learned: {redact_secrets(incident.lessons_learned) or 'N/A'}"
         )
         t0 = time.perf_counter()
-        client = Hindsight(base_url=self.base_url)
+        client = self._client()
         res = client.retain(
             bank_id=target_bank,
             content=content,
@@ -72,7 +73,7 @@ class HindsightMemoryManager:
         target_bank = bank_id or self.bank_id
         t0 = time.perf_counter()
         try:
-            client = Hindsight(base_url=self.base_url)
+            client = self._client()
             res = client.recall(bank_id=target_bank, query=query)
             raw_results = getattr(res, "results", []) or []
             memories = []
@@ -105,7 +106,7 @@ class HindsightMemoryManager:
         target_bank = bank_id or self.bank_id
         t0 = time.perf_counter()
         try:
-            client = Hindsight(base_url=self.base_url)
+            client = self._client()
             res = client.reflect(bank_id=target_bank, query=query, budget="low")
             return {
                 "success": True,
@@ -156,9 +157,10 @@ class HindsightMemoryManager:
             f"Query: {query}\nRecalled Memories:\n{evidence_text}"
         )
         t_llm = time.perf_counter()
+        provider = os.getenv("LLM_PROVIDER", "ollama").strip().lower() or "ollama"
         try:
             llm = LLMProviderManager(timeout_seconds=90.0)
-            out = await llm.generate_json("ollama", "llama3.2", prompt)
+            out = await llm.generate_json(provider, None, prompt)
             llm_ms = int((time.perf_counter() - t_llm) * 1000)
             return {
                 "success": True,
