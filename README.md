@@ -95,6 +95,34 @@ flowchart TD
 - Python `3.13+`, Node.js `20+`, Git
 - [Ollama](https://ollama.com/download) with `llama3.2:latest` (`ollama pull llama3.2`)
 
+### Fresh Installation (Clean Windows Machine)
+```powershell
+# 1. Clone the repository
+git clone https://github.com/arvapallisaiakhil-123/IncidentIQ-AI.git
+cd IncidentIQ-AI
+
+# 2. Configure environment variables
+Copy-Item .env.example backend\.env
+
+# 3. Setup FastAPI Backend
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+cd ..
+
+# 4. Setup Native Hindsight Server (isolated venv)
+python -m venv hindsight_venv
+.\hindsight_venv\Scripts\python.exe -m pip install hindsight-embed==1.3.2 hindsight-api==1.3.2 hindsight-client==1.3.2
+
+# 5. Setup React Frontend
+cd frontend
+npm install
+cd ..
+
+# 6. Pull local Ollama model
+ollama pull llama3.2
+```
+
 ### One-Click Launch
 From `IncidentIQ_AI/`:
 ```powershell
