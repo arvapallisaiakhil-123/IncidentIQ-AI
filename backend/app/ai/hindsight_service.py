@@ -16,7 +16,11 @@ class HindsightMemoryManager:
 
     def __init__(self, base_url: str | None = None, bank_id: str | None = None):
         self.base_url = (base_url or os.getenv("HINDSIGHT_API_URL", "http://127.0.0.1:8888")).rstrip("/")
+        self.api_key = os.getenv("HINDSIGHT_API_KEY", "").strip() or None
         self.bank_id = bank_id or DEFAULT_BANK_ID
+
+    def _client(self) -> Hindsight:
+        return Hindsight(base_url=self.base_url, api_key=self.api_key) if self.api_key else Hindsight(base_url=self.base_url)
 
     async def check_health(self) -> dict[str, Any]:
         try:

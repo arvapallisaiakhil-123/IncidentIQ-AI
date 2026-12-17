@@ -49,7 +49,7 @@ export const api = {
   uploadLogFile: async (file: File): Promise<{ filename: string; size_bytes: number; content: string }> => {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch('/api/incidents/upload-log', { method: 'POST', body: form });
+    const res = await fetch(`${API_BASE}/api/incidents/upload-log`, { method: 'POST', body: form });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: res.statusText }));
       throw new Error(err.detail || 'Upload failed');
